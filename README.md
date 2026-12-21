@@ -2,9 +2,9 @@
 
 Revision card quiz skin for Moodle, built for the **Revize 365** GCSE revision site.
 
-Quiz questions and answers are presented as revision cards. A student clicks an answer, it is checked immediately, feedback is shown, and the next card appears automatically. The skin is built on the existing Kahoot-style quiz plugin (`local_kahootquiz`) and adds a separate **Revision Cards** quiz setting.
+Quiz questions and answers are presented as revision cards. A student clicks an answer, it is checked immediately, feedback is shown, and the next card appears automatically. It is a **separate plugin** (working name `local_revisioncards`) that adds a **Revision Cards** quiz setting. It reuses the approach proven in the Kahoot-style quiz plugin (`local_kahootquiz`) but does not depend on it.
 
-> Status: requirements and design agreed (December 2026). No code yet.
+> Status: requirements and design agreed (December 2026). No plugin code yet; outline CSS below.
 
 ## Why this approach
 
@@ -21,7 +21,8 @@ A custom activity (for example spaced prioritisation of weak cards) stays a poss
 ### R1. Quiz setting
 - R1.1 Add a **Revision Cards** checkbox to the quiz settings, separate from the Kahoot-style options.
 - R1.2 When enabled, the quiz attempt page renders each question as a revision card, with the four answer options also presented as cards.
-- R1.3 Revision Cards and Kahoot style should not be enabled together (to be decided: mutually exclusive, or Revision Cards takes precedence).
+- R1.3 Revision Cards and Kahoot style are mutually exclusive on a quiz. Enabling one must disable the other, so their CSS and JS never clash.
+- R1.4 Delivered as its own plugin, versioned independently of `local_kahootquiz`.
 
 ### R2. Fixed behaviour (not user options)
 When Revision Cards is on, the following are always applied and are not exposed as settings:
@@ -49,6 +50,7 @@ When Revision Cards is on, the following are always applied and are not exposed 
 ### R6. Integration
 - R6.1 Revision card attempts must be recorded as normal quiz attempts so the **topic gap analysis report** plugin can include revision card activity.
 - R6.2 Revision card activity should feed the **Kwizoodle leaderboard** plugin.
+- R6.4 The gap analysis report and Kwizoodle currently assume Kahoot-style quizzes. They must be checked and, if needed, changed so that revision card quizzes also qualify (detect either plugin, or any quiz).
 - R6.3 Teachers can see engagement and which cards and topics students get wrong, using the existing reports.
 
 ### R7. Quality
@@ -59,10 +61,65 @@ When Revision Cards is on, the following are always applied and are not exposed 
 
 ## Technical notes
 
-- Builds on `local_kahootquiz`: per-quiz setting stored in the plugin's table, body class to scope the CSS (for example `body.revisioncards-mode`), JS for auto-check and auto-advance.
+- Separate plugin, same pattern as `local_kahootquiz`: per-quiz setting stored in the plugin's own table, body class to scope the CSS (for example `body.revisioncards-mode`), JS for auto-check and auto-advance. The proven auto-check and advance JS is copied initially. If duplication hurts later, extract a small shared helper plugin.
+- Keep coding conventions and table naming aligned with `local_kahootquiz` so a later merge or shared helper stays possible.
+- Plugin name `local_revisioncards` is provisional. Moodle's frankenstyle name must be settled before first release.
 - On this Moodle build multichoice answers have no `<label>`. The input is linked through `aria-labelledby` to a sibling `div[data-region="answer-label"]`. True/false uses a plain `<label>`.
 - "Hidden but available" in Moodle means visible, but not shown on the course page.
 - A card flip animation on answering is a design goal; it must respect `prefers-reduced-motion`.
+
+## Outline CSS: revision card skin
+
+Starting point for the card look. It will be scoped under the plugin's body class and applied to the question and each answer option.
+
+```css
+.revision-card {
+  background-color: #e8effc;
+  border: 5px solid #6495ed;
+  border-radius: 5px;
+  padding: 1.25rem 1.5rem;
+  color: #1e293b;
+  cursor: pointer;
+  user-select: none;
+
+  /* Layered soft shadow for a subtle 3D depth effect */
+  box-shadow:
+    0 6px 14px -2px rgba(30, 58, 138, 0.14),
+    0 2px 4px -1px rgba(30, 58, 138, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease;
+}
+
+.revision-card:hover,
+.revision-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: #4f81e5;
+  box-shadow:
+    0 14px 24px -4px rgba(30, 58, 138, 0.2),
+    0 4px 8px -2px rgba(30, 58, 138, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  outline: none;
+}
+
+.revision-card:active {
+  transform: translateY(-1px) scale(0.995);
+  box-shadow:
+    0 4px 10px -2px rgba(30, 58, 138, 0.16),
+    0 1px 3px rgba(30, 58, 138, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+```
+
+Notes for the build (not yet in the CSS above):
+- `outline: none` on focus removes the default focus ring, and the border colour change alone is a weak indicator. Add a clear visible focus style (R7.2).
+- Add a `prefers-reduced-motion: reduce` rule that disables the transforms and transitions (R7.2).
+- Need distinct states for selected, correct and incorrect (not colour alone, so add an icon or text), and a disabled look after the answer is checked.
+- Text `#1e293b` on `#e8effc` has strong contrast. Re-check contrast for any new state colours.
+- `user-select: none` suits answer cards but should not apply to the question text or feedback, so students can still copy or have it read aloud.
 
 ## Roadmap
 
@@ -73,11 +130,11 @@ When Revision Cards is on, the following are always applied and are not exposed 
 
 ## Open questions
 
-- Should Revision Cards and Kahoot style be mutually exclusive?
+- Final plugin name (`local_revisioncards` is provisional).
+- How should the gap analysis report and Kwizoodle detect revision card quizzes?
 - Does the glossary export produce usable distractors, or will MCQs be hand-written?
 - How many topics per course? Many topics may justify a picker earlier.
 - Is spaced prioritisation a launch requirement or a later upgrade?
-- Single plugin (extend `local_kahootquiz`) or a separate plugin that shares its code?
 
 ## Related projects
 

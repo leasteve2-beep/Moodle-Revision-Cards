@@ -2,6 +2,20 @@
 
 Newest entries first.
 
+## 2026-12-21: Separate plugin, outline CSS added
+
+**Decision:** build as a separate plugin (working name `local_revisioncards`) rather than an iteration of `local_kahootquiz`. Reasons: independent versioning, no "skin switcher" settings UI, freedom to experiment without touching the stable plugin.
+
+**Consequences:**
+- Revision Cards and Kahoot style are mutually exclusive on a quiz.
+- Initial duplication of the auto-check and advance JS is accepted. A shared helper plugin is a later option.
+- Gap analysis report and Kwizoodle must be checked so they recognise revision card quizzes.
+- Plugin name to be confirmed before release.
+
+**Added:** outline `.revision-card` CSS to the README, with notes on focus style, reduced motion, answer states and `user-select`.
+
+**Next:** plugin skeleton with the quiz-settings checkbox.
+
 ## 2026-12-21: Approach decided
 
 **Options reviewed** (thinking hats):

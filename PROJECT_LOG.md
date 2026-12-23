@@ -2,6 +2,10 @@
 
 Newest entries first.
 
+## 2026-12-23: 0.1.4 setting survives duplication
+
+Duplicated quizzes lost the Revision Cards setting: Moodle duplicates an activity by backing it up and restoring it, and the plugin had no backup code. Added `backup_local_revisioncards_plugin` and `restore_local_revisioncards_plugin` (module level). Backup saves the row for the quiz's course module id; restore writes it against the new course module id. No user data is stored, so it is included whether or not user data is backed up. Syntax-checked only. Could not read Moodle's own source in this session, so the classes follow the documented local plugin pattern from the Moodle forums; needs a sandbox test (duplicate, course backup/restore, ordinary backup). The same gap probably affects `local_kahootquiz`. Quizzes duplicated before this version stay without the setting.
+
 ## 2026-12-23: 0.1.3 Kahoot colour palette on answer cards
 
 Answer cards now use the Kahoot palette: bold colour as the 5px border (same style as the question card), soft colour as the fill. Order red `#ff3355`/`#fdecf0`, blue `#45a3e5`/`#f2f8fd`, orange `#eb670f`/`#fff4e8`, green `#66bf39`/`#f1faf0`, repeating after four. True/false: True blue, False red (as in the Kahoot style plugin). The blue was given as `#45q3e5` and confirmed as `#45a3e5`.

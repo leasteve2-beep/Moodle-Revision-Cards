@@ -10,7 +10,7 @@ Quiz questions and answers are presented as revision cards. A student clicks an 
 
 **Do not use GitHub's "Download ZIP".** It wraps the whole repo in a `Moodle-Revision-Cards-main` folder, so Moodle cannot find `version.php` and reports that it cannot detect the plugin type. Use the ready-made zip in [`releases/`](releases/) (or run `./build.sh`), which has `revisioncards/` as its only top-level folder.
 
-1. Site administration > Plugins > Install plugins, upload `releases/local_revisioncards_0.1.3.zip` (it should be detected as a local plugin), or copy the `revisioncards` folder to `local/revisioncards` in the Moodle code directory (the folder name must be exactly `revisioncards`).
+1. Site administration > Plugins > Install plugins, upload `releases/local_revisioncards_0.1.4.zip` (it should be detected as a local plugin), or copy the `revisioncards` folder to `local/revisioncards` in the Moodle code directory (the folder name must be exactly `revisioncards`).
 2. Visit Site administration > Notifications to install.
 3. Edit a quiz. In the **Revision cards** section, tick **Revision cards** and save.
 4. Set the quiz layout to one question per page (the form warns if not).
@@ -30,7 +30,7 @@ Site administration > Plugins > Local plugins > Revision cards sets the delay be
 
 - Auto-check/advance JS is carried over from `local_kahootquiz` and the form wiring follows its pattern, but this is a new plugin and needs real testing, especially: the quiz form section, saving, the Kahoot mutual exclusion, and the last card moving to the summary page.
 - The correct answer card is not highlighted if the student chose wrongly; only the "The correct answer is" text shows. Highlighting it needs matching on that text (next step).
-- The setting is not copied when a quiz is duplicated or a course is backed up and restored. Check this early, since it affects the one-quiz-per-topic template approach.
+- From 0.1.4 the setting is included in backup and restore (`revisioncards/backup/moodle2/`), which is how Moodle duplicates activities, so it should survive duplicating a quiz, course backup/restore, course copy and import. **Written from Moodle's documented plugin backup pattern and not yet run.** Test on the sandbox: (1) duplicate a revision cards quiz and check the copy has the setting on; (2) back up and restore a course; (3) take a normal course backup to confirm backups still work. If backups fail after installing, delete the two files in `backup/moodle2/` and tell me the error.
 - Review options for the during-attempt feedback (including showing the right answer and general feedback) are a product decision to confirm.
 - Kwizoodle and the gap report have not been checked for recognising these quizzes.
 - Plugin name `local_revisioncards` is provisional.

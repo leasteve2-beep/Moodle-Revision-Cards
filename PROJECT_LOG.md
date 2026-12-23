@@ -2,6 +2,10 @@
 
 Newest entries first.
 
+## 2026-12-23: Install zip fixed
+
+Moodle could not detect the plugin type from the GitHub repo zip. Cause: GitHub's zip has a top-level `Moodle-Revision-Cards-main` folder with the plugin one level down, but Moodle needs `version.php` inside the single top-level folder. Fix: `build.sh` makes `releases/local_revisioncards_0.1.0.zip` with `revisioncards/` as the top-level folder. README install steps updated.
+
 ## 2026-12-23: Alpha 0.1.0 built
 
 Built `revisioncards/` (`local_revisioncards`) using the pattern from `local_kahootquiz` (form callbacks, hook-injected CSS and JS, per-quiz table).

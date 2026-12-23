@@ -1,6 +1,6 @@
 /**
- * Revision cards: equal-height answer cards on every quiz page, plus automatic
- * checking and automatic advance on the quiz attempt page.
+ * Revision cards: progress bar, automatic checking and automatic advance on the
+ * quiz attempt page.
  *
  * Injected inline by local_revisioncards\hook_callbacks. The configuration
  * placeholder below is replaced by a JSON object before output.
@@ -61,71 +61,34 @@
     }
 
     /**
-     * Makes every answer card in a question the same height.
+     * Adds a "Card 3 of 10" progress bar above the card (attempt page only).
      *
-     * The cards are already the same width (two equal columns) and have the A6
-     * aspect ratio, so they only differ when one has more text than fits. The
-     * tallest natural height is measured and applied to all of them through the
-     * --rc-card-h custom property (used as min-height in the CSS). Re-measured
-     * when the width changes, when images or fonts finish loading, and shortly
-     * after load (for filters such as maths that render late).
+     * The current card is the number core shows in the question's info panel;
+     * the total is the number of buttons in the quiz navigation block. If either
+     * cannot be found, the bar is simply not added.
      */
-    function equalHeights(que) {
-        var answer = que.querySelector('.answer');
-        if (!answer) {
+    function addProgress() {
+        var first = document.querySelector('.que.multichoice, .que.truefalse');
+        if (!first || document.querySelector('.rc-progress')) {
             return;
         }
-        var lastwidth = -1;
-
-        var apply = function (force) {
-            var width = answer.clientWidth;
-            if (!force && width === lastwidth) {
-                return; // Our own height change also triggers the observer.
-            }
-            lastwidth = width;
-            var cards = answer.querySelectorAll('[data-region="answer-label"], label');
-            if (cards.length < 2) {
-                return;
-            }
-            // Back to natural size. "auto" (not 0) keeps the ratio box growing to
-            // fit its text, which is what makes a long answer measure taller.
-            answer.style.setProperty('--rc-card-h', 'auto');
-            var tallest = 0;
-            cards.forEach(function (card) {
-                tallest = Math.max(tallest, card.offsetHeight);
-            });
-            answer.style.setProperty('--rc-card-h', tallest + 'px');
-        };
-
-        apply(true);
-
-        if (window.ResizeObserver) {
-            new ResizeObserver(function () {
-                apply(false);
-            }).observe(answer);
-        } else {
-            window.addEventListener('resize', function () {
-                apply(false);
-            });
+        var qno = first.querySelector('.info .qno');
+        var current = qno ? parseInt(qno.textContent, 10) : NaN;
+        var total = document.querySelectorAll('#mod_quiz_navblock .qnbutton, .qn_buttons .qnbutton').length;
+        if (!current || !total || current > total) {
+            return;
         }
-        answer.querySelectorAll('img').forEach(function (img) {
-            if (!img.complete) {
-                img.addEventListener('load', function () {
-                    apply(true);
-                });
-            }
-        });
-        if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(function () {
-                apply(true);
-            });
-        }
-        window.addEventListener('load', function () {
-            apply(true);
-        });
-        setTimeout(function () {
-            apply(true);
-        }, 600);
+
+        var label = cfg.progresslabel.replace('{current}', current).replace('{total}', total);
+        var bar = document.createElement('div');
+        bar.className = 'rc-progress';
+        bar.innerHTML = '<span class="rc-progress-label"></span>' +
+            '<div class="rc-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="' + total +
+            '" aria-valuenow="' + current + '"><div class="rc-progress-fill"></div></div>';
+        bar.querySelector('.rc-progress-label').textContent = label;
+        bar.querySelector('.rc-progress-track').setAttribute('aria-label', label);
+        bar.querySelector('.rc-progress-fill').style.width = Math.round((current / total) * 100) + '%';
+        first.parentNode.insertBefore(bar, first);
     }
 
     function setup(que) {
@@ -196,12 +159,12 @@
     function run() {
         document.body.classList.add('revisioncards-mode');
 
-        var ques = document.querySelectorAll('.que.multichoice, .que.truefalse');
-        ques.forEach(equalHeights); // Every quiz page: attempt, review, summary.
-
         if (!cfg.isattempt) {
-            return; // Auto-check and auto-advance are attempt page only.
+            return; // Progress, auto-check and auto-advance: attempt page only.
         }
+
+        var ques = document.querySelectorAll('.que.multichoice, .que.truefalse');
+        addProgress();
 
         var flagged = store('get');
         store('clear');

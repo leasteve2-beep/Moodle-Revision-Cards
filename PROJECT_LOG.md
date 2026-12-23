@@ -2,6 +2,12 @@
 
 Newest entries first.
 
+## 2026-12-23: 0.2.0 one card in a deck (from the flashcards video)
+
+Restyled from "question card plus four answer cards" to **one card per question**, after the supplied flashcards video: A6 landscape card, stacked card edges behind it (deck), question at top, feedback on the card, Correct / Incorrect strip along the bottom and card border colour showing the result, progress bar above ("Card 3 of 10", from the quiz navigation block).
+
+Choices to confirm: the A6 shape now applies to the whole card, not to each answer tile; answers stay a two-column grid of equal-size Kahoot-palette tiles (equal size now done in CSS with `grid-auto-rows`, so the measuring script from 0.1.2 was removed); card background is white with the project's blue border (variable `--rc-card-bg`); Moodle's question number/status panel is hidden visually (kept for screen readers) and replaced by the progress bar. The page-to-page animation in the video is not possible because Moodle reloads the page for each question. Not in the video but not built: "I don't know" button and the "Let's learn it" answer panel (possible next step). Checked on mock markup at desktop and phone width; not tested in Moodle.
+
 ## 2026-12-23: 0.1.4 setting survives duplication
 
 Duplicated quizzes lost the Revision Cards setting: Moodle duplicates an activity by backing it up and restoring it, and the plugin had no backup code. Added `backup_local_revisioncards_plugin` and `restore_local_revisioncards_plugin` (module level). Backup saves the row for the quiz's course module id; restore writes it against the new course module id. No user data is stored, so it is included whether or not user data is backed up. Syntax-checked only. Could not read Moodle's own source in this session, so the classes follow the documented local plugin pattern from the Moodle forums; needs a sandbox test (duplicate, course backup/restore, ordinary backup). The same gap probably affects `local_kahootquiz`. Quizzes duplicated before this version stay without the setting.

@@ -10,7 +10,7 @@ Quiz questions and answers are presented as revision cards. A student clicks an 
 
 **Do not use GitHub's "Download ZIP".** It wraps the whole repo in a `Moodle-Revision-Cards-main` folder, so Moodle cannot find `version.php` and reports that it cannot detect the plugin type. Use the ready-made zip in [`releases/`](releases/) (or run `./build.sh`), which has `revisioncards/` as its only top-level folder.
 
-1. Site administration > Plugins > Install plugins, upload `releases/local_revisioncards_0.1.4.zip` (it should be detected as a local plugin), or copy the `revisioncards` folder to `local/revisioncards` in the Moodle code directory (the folder name must be exactly `revisioncards`).
+1. Site administration > Plugins > Install plugins, upload `releases/local_revisioncards_0.2.0.zip` (it should be detected as a local plugin), or copy the `revisioncards` folder to `local/revisioncards` in the Moodle code directory (the folder name must be exactly `revisioncards`).
 2. Visit Site administration > Notifications to install.
 3. Edit a quiz. In the **Revision cards** section, tick **Revision cards** and save.
 4. Set the quiz layout to one question per page (the form warns if not).
@@ -21,7 +21,7 @@ Site administration > Plugins > Local plugins > Revision cards sets the delay be
 
 - Adds the **Revision Cards** checkbox to the quiz settings form.
 - When on: forces immediate feedback, shows whether correct, specific feedback, right answer and general feedback during the attempt (hides marks), and turns Kahoot style off for that quiz.
-- Cards: the question is one card, each answer is its own card, a feedback "back of card" block appears after checking. Tick and cross marks are shown as well as colour.
+- Cards (0.2.0): each question is ONE A6 landscape card (148 x 105 mm) sitting on a deck (two more card edges behind it). The question is at the top; the answers are a fixed two-column grid of equal-size Kahoot-palette tiles filling the card; after checking, feedback appears on the card, the card border and a Correct / Incorrect strip along the bottom show the result, and a "Card 3 of 10" progress bar sits above the deck. Right and wrong never rely on colour alone (ring plus tick or cross badge).
 - Auto-check on selection (radio and true/false; checkbox questions once the right number are chosen), then auto-advance after the delay.
 - Reduced motion and keyboard focus styles included.
 - Multiple choice and true/false only.
@@ -98,6 +98,8 @@ When Revision Cards is on, the following are always applied and are not exposed 
 - A card flip animation on answering is a design goal; it must respect `prefers-reduced-motion`.
 
 ## Outline CSS: revision card skin
+
+> Superseded in 0.2.0 by the single-card layout in `revisioncards/styles/revisioncards.css`. The outline below is kept as the original starting point; its look (blue border, layered shadow) carries into the card.
 
 Starting point for the card look. It will be scoped under the plugin's body class and applied to the question and each answer option.
 

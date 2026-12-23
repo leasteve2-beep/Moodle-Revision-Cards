@@ -3,12 +3,15 @@
  *
  * Injected into the head of quiz pages for quizzes with revision cards enabled
  * (see classes/hook_callbacks.php), so these rules are already conditional on the
- * setting. Based on the outline .revision-card style agreed for the project.
+ * setting.
  *
- * Structure on a question:
- *  - the question text is one card (non-interactive);
- *  - each answer option is its own card (clickable);
- *  - once checked, the feedback block is the "back of the card".
+ * Each question is ONE card, as part of a deck:
+ *  - the whole question (.content) is an A6 landscape card with stacked card
+ *    edges behind it;
+ *  - the question text sits at the top and the answer options are a fixed
+ *    two-column grid of equal-sized tiles (Kahoot palette) filling the card;
+ *  - after the answer is checked the feedback appears on the card, with a
+ *    Correct / Incorrect strip along the bottom edge and the card border changing.
  *
  * NOTE: the selectors target the markup of this platform's Moodle build, where
  * multichoice answers have no <label> but an element with
@@ -17,100 +20,141 @@
  */
 
 /* ---- Design tokens ------------------------------------------------------ */
-.revision-card,
-.que:is(.multichoice, .truefalse) {
-    --rc-bg: #e8effc;
+:root,
+.revision-card {
+    --rc-card-bg: #ffffff;
     --rc-border: #6495ed;
     --rc-border-selected: #1e293b; /* ring around the selected answer */
     --rc-text: #1e293b;
-    --rc-ok-border: #15803d;       /* ring and tick: correct */
-    --rc-bad-border: #b91c1c;      /* ring and cross: incorrect */
-    --rc-shadow:
-        0 6px 14px -2px rgba(30, 58, 138, 0.14),
-        0 2px 4px -1px rgba(30, 58, 138, 0.08),
+    --rc-ok-border: #15803d;       /* correct: card border, ring, tick, strip */
+    --rc-ok-bg: #dcfce7;
+    --rc-bad-border: #b91c1c;      /* incorrect: card border, ring, cross, strip */
+    --rc-bad-bg: #fee2e2;
+    --rc-partial-border: #a16207;
+    --rc-partial-bg: #fef9c3;
+    --rc-deck-1: #b7ccf3;          /* the two cards peeking out behind */
+    --rc-deck-2: #d9e5fa;
+    --rc-tile-shadow:
+        0 3px 8px -2px rgba(30, 58, 138, 0.18),
         inset 0 1px 0 rgba(255, 255, 255, 0.65);
-    --rc-shadow-hover:
-        0 14px 24px -4px rgba(30, 58, 138, 0.2),
-        0 4px 8px -2px rgba(30, 58, 138, 0.1),
+    --rc-tile-shadow-hover:
+        0 10px 18px -4px rgba(30, 58, 138, 0.25),
         inset 0 1px 0 rgba(255, 255, 255, 0.8);
-    --rc-shadow-active:
-        0 4px 10px -2px rgba(30, 58, 138, 0.16),
-        0 1px 3px rgba(30, 58, 138, 0.1),
-        inset 0 1px 0 rgba(255, 255, 255, 0.5);
     --rc-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
     /* Card shape: A6 landscape, 148 mm x 105 mm (1 : 1/sqrt(2), about 1.41 : 1).
        For portrait cards use 105 / 148 (and expect much taller pages). */
     --rc-ratio: 148 / 105;
-    /* Widths: the question card, and the whole two-column block of answer cards
-       (each answer card is a little under half of this). */
-    --rc-question-width: 400px;
-    --rc-answers-width: 520px;
+    --rc-card-width: 680px;
+    --rc-pad-x: 1.75rem;
+    --rc-pad-bottom: 1.5rem;
 }
 
-/* ---- Card base (question text card and every answer card) -------------- */
-.revision-card,
-.que:is(.multichoice, .truefalse) .qtext,
-.que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label) {
-    background-color: var(--rc-bg);
-    border: 5px solid var(--rc-border);
-    border-radius: 5px;
-    padding: 1.25rem 1.5rem;
-    color: var(--rc-text);
+/* ---- The card (one question) ------------------------------------------- */
+.que:is(.multichoice, .truefalse) {
+    position: relative;
+    display: block;
+    margin: 0 0 3rem;
+}
+
+.que:is(.multichoice, .truefalse) .content {
     box-sizing: border-box;
-
-    /* Layered soft shadow for a subtle 3D depth effect */
-    box-shadow: var(--rc-shadow);
-
-    transition:
-        transform 180ms var(--rc-ease),
-        box-shadow 180ms var(--rc-ease),
-        border-color 180ms ease,
-        background-color 180ms ease;
-}
-
-/* ---- Question card ------------------------------------------------------ */
-.que:is(.multichoice, .truefalse) .qtext {
-    /* One A6-shaped card, centred. If the text is longer than the card, the card
-       grows taller rather than clipping the text. */
-    aspect-ratio: var(--rc-ratio);
-    width: min(100%, var(--rc-question-width));
-    margin: 0 auto 1.25rem;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    font-size: 1.25rem;
-    line-height: 1.5;
-    text-align: center;
-    cursor: default;
+    /* A6 shape. If the content is taller than the card, the card grows rather
+       than clipping anything. */
+    aspect-ratio: var(--rc-ratio);
+    width: min(calc(100% - 20px), var(--rc-card-width));
+    margin: 0 auto !important;
+    padding: 1.5rem var(--rc-pad-x) var(--rc-pad-bottom);
+    background-color: var(--rc-card-bg);
+    border: 5px solid var(--rc-border);
+    border-radius: 12px;
+    color: var(--rc-text);
+    /* The deck: two more cards stacked behind, offset down and to the right,
+       then a soft drop shadow. */
+    box-shadow:
+        7px 7px 0 0 var(--rc-deck-1),
+        14px 14px 0 0 var(--rc-deck-2),
+        18px 26px 30px -8px rgba(30, 58, 138, 0.3);
+    transition: border-color 180ms ease;
 }
 
-.que:is(.multichoice, .truefalse) .qtext > div,
-.que:is(.multichoice, .truefalse) .qtext p:last-child {
-    margin-bottom: 0;
+/* Card border follows the result, matched by the strip along the bottom. */
+.que:is(.multichoice, .truefalse).correct .content {
+    border-color: var(--rc-ok-border);
+}
+
+.que:is(.multichoice, .truefalse).incorrect .content {
+    border-color: var(--rc-bad-border);
+}
+
+.que:is(.multichoice, .truefalse).partiallycorrect .content {
+    border-color: var(--rc-partial-border);
+}
+
+.que:is(.multichoice, .truefalse) .formulation,
+.que:is(.multichoice, .truefalse) .ablock {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+/* ---- Moodle's side panel and prompt: kept for screen readers, not shown --- */
+.que:is(.multichoice, .truefalse) .info,
+.que:is(.multichoice, .truefalse) .prompt {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+/* ---- Question text, top of the card ------------------------------------ */
+.que:is(.multichoice, .truefalse) .qtext {
+    margin: 0;
+    padding: 0;
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: default;
 }
 
 .que:is(.multichoice, .truefalse) .qtext p:first-child {
     margin-top: 0;
 }
 
-/* ---- Answer cards: layout ---------------------------------------------- */
+.que:is(.multichoice, .truefalse) .qtext p:last-child {
+    margin-bottom: 0;
+}
+
+/* ---- Answer tiles: a fixed two-column table filling the card ----------- */
 .que:is(.multichoice, .truefalse) .answer {
-    /* Always a two-column table: options A and B on the first row, C and D on
-       the second (minmax(0, 1fr) stops long words stretching a column). */
+    flex: 1 1 auto;
     display: grid;
+    /* Always two columns: A and B on the first row, C and D on the second.
+       minmax(0, 1fr) stops long words stretching a column. */
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    width: 100%;
-    max-width: var(--rc-answers-width);
-    margin: 1rem auto;
-    padding: 0.5rem;
-    box-sizing: border-box;
+    /* Every row the same height, so all the tiles are the same size. */
+    grid-auto-rows: minmax(4.5rem, 1fr);
+    gap: 0.875rem;
+    margin: 1.25rem 0 0;
+    padding: 7px; /* room for the selected / correct / incorrect ring */
 }
 
 .que:is(.multichoice, .truefalse) .answer > div[class^="r"] {
     position: relative;
+    display: flex;
     margin: 0;
+    min-width: 0;
 }
 
 /* Hide the native input visually but keep it in the accessibility tree and
@@ -135,44 +179,37 @@
     box-shadow: none !important;
 }
 
-/* ---- Answer cards: interactive ----------------------------------------- */
 .que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label) {
+    flex: 1 1 auto;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-wrap: wrap; /* a tick/cross badge drops above the text when the tile is tight */
     text-align: center;
     gap: 0.5rem;
-    aspect-ratio: var(--rc-ratio);
-    /* Set by the script on .answer to the tallest card's height, so all the
-       answer cards in a question end up the same size. */
-    min-height: var(--rc-card-h, auto);
-    width: 100% !important;
+    overflow-wrap: anywhere;
+    width: auto !important;
     margin: 0;
+    padding: 0.75rem 1rem;
+    background-color: var(--rc-card-fill, #f2f8fd);
+    border: 5px solid var(--rc-card-border, var(--rc-border));
+    border-radius: 8px;
+    color: var(--rc-text);
+    font-size: 1.1rem;
     font-weight: 500;
     cursor: pointer;
     -webkit-user-select: none;
     user-select: none;
+    box-shadow: var(--rc-tile-shadow);
+    transition:
+        transform 180ms var(--rc-ease),
+        box-shadow 180ms var(--rc-ease),
+        opacity 180ms ease;
 }
 
-.que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label):hover {
-    transform: translateY(-4px);
-    box-shadow: var(--rc-shadow-hover);
-}
-
-.que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label):active {
-    transform: translateY(-1px) scale(0.995);
-    box-shadow: var(--rc-shadow-active);
-}
-
-/* Keyboard focus: a clear ring, because the native input is hidden. The input
-   and the answer-label are siblings within the same row. */
-.que:is(.multichoice, .truefalse) .answer input:focus-visible + :is([data-region="answer-label"], label) {
-    outline: 3px solid var(--rc-border-selected);
-    outline-offset: 3px;
-}
-
-/* ---- Answer card colours: the standard Kahoot palette ------------------
-   Bold colour = border (same style as the question card), soft colour = fill.
+/* ---- Answer tile colours: the standard Kahoot palette -------------------
+   Bold colour = border, soft colour = fill.
    Order: red, blue, orange, green, repeating if there are more than four. */
 .que:is(.multichoice, .truefalse) .answer > div:nth-child(4n+1) { --rc-card-border: #ff3355; --rc-card-fill: #fdecf0; }
 .que:is(.multichoice, .truefalse) .answer > div:nth-child(4n+2) { --rc-card-border: #45a3e5; --rc-card-fill: #f2f8fd; }
@@ -183,15 +220,26 @@
 .que.truefalse .answer > div:nth-child(1) { --rc-card-border: #45a3e5; --rc-card-fill: #f2f8fd; }
 .que.truefalse .answer > div:nth-child(2) { --rc-card-border: #ff3355; --rc-card-fill: #fdecf0; }
 
-.que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label) {
-    background-color: var(--rc-card-fill, var(--rc-bg));
-    border-color: var(--rc-card-border, var(--rc-border));
+.que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label):hover {
+    transform: translateY(-3px);
+    box-shadow: var(--rc-tile-shadow-hover);
+}
+
+.que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label):active {
+    transform: translateY(-1px) scale(0.995);
+}
+
+/* Keyboard focus: a clear ring, because the native input is hidden. The input
+   and the answer-label are siblings within the same row. */
+.que:is(.multichoice, .truefalse) .answer input:focus-visible + :is([data-region="answer-label"], label) {
+    outline: 3px solid var(--rc-border-selected);
+    outline-offset: 3px;
 }
 
 /* Selected (before the answer is checked): a dark ring, so it does not depend
-   on the card colour. */
+   on the tile colour. */
 .que:is(.multichoice, .truefalse) .answer input:checked + :is([data-region="answer-label"], label) {
-    box-shadow: 0 0 0 3px #ffffff, 0 0 0 7px var(--rc-border-selected), var(--rc-shadow);
+    box-shadow: 0 0 0 3px #ffffff, 0 0 0 7px var(--rc-border-selected), var(--rc-tile-shadow);
 }
 
 /* "a. ", "b. " ... rendered by core. */
@@ -211,7 +259,7 @@
 }
 
 .que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label) img {
-    max-height: 3rem;
+    max-height: 3.5rem;
     max-width: 100%;
     height: auto;
     width: auto;
@@ -222,10 +270,14 @@
 /* True/false renders a plain <label class="ms-1"> beside the input. */
 .que.truefalse .answer label {
     margin-left: 0 !important;
-    font-size: 1.1rem;
+    font-size: 1.2rem;
 }
 
-/* ---- After checking: not colour alone (tick / cross text as well) ------ */
+/* ---- After checking ------------------------------------------------------
+   The tile colours are the answers' identity (red, blue, orange, green), so
+   right and wrong are not shown by tile fill or border colour. The chosen tile
+   gets a ring (green for correct, dark red for wrong) and a tick or cross
+   badge, which also works without colour vision. */
 .que:is(.multichoice, .truefalse):is(.correct, .incorrect, .partiallycorrect) .answer
     :is([data-region="answer-label"], label) {
     cursor: default;
@@ -233,16 +285,11 @@
     opacity: 0.75;
 }
 
-/* The card colours are now the answer's identity (red, blue, orange, green), so
-   right and wrong cannot be shown by fill or border colour. Instead the chosen
-   card gets a ring (green for correct, dark red for wrong) and a tick or cross
-   badge, which also works without colour vision. */
-
 /* Correct option(s) the student chose. */
 .que:is(.multichoice, .truefalse) .answer > div.correct :is([data-region="answer-label"], label),
 .que:is(.multichoice, .truefalse).correct .answer input:checked + :is([data-region="answer-label"], label) {
     opacity: 1;
-    box-shadow: 0 0 0 3px #ffffff, 0 0 0 7px var(--rc-ok-border), var(--rc-shadow);
+    box-shadow: 0 0 0 3px #ffffff, 0 0 0 7px var(--rc-ok-border), var(--rc-tile-shadow);
 }
 
 /* Incorrect option(s) the student chose. */
@@ -250,10 +297,10 @@
 .que:is(.multichoice, .truefalse):is(.incorrect, .partiallycorrect) .answer input:checked
     + :is([data-region="answer-label"], label) {
     opacity: 1;
-    box-shadow: 0 0 0 3px #ffffff, 0 0 0 7px var(--rc-bad-border), var(--rc-shadow);
+    box-shadow: 0 0 0 3px #ffffff, 0 0 0 7px var(--rc-bad-border), var(--rc-tile-shadow);
 }
 
-/* Tick / cross badge: white disc so it reads on any card fill. */
+/* Tick / cross badge: white disc so it reads on any tile fill. */
 .que:is(.multichoice, .truefalse) .answer > div.correct :is([data-region="answer-label"], label)::before,
 .que:is(.multichoice, .truefalse).correct .answer input:checked + :is([data-region="answer-label"], label)::before,
 .que:is(.multichoice, .truefalse) .answer > div.incorrect :is([data-region="answer-label"], label)::before,
@@ -287,23 +334,86 @@
     color: var(--rc-bad-border);
 }
 
-/* Moodle's own tick/cross icons are replaced by the text marks above. */
+/* Moodle's own tick/cross icons are replaced by the badges above. */
 .que:is(.multichoice, .truefalse) .answer .icon,
 .que:is(.multichoice, .truefalse) .answer .questioncorrectnessicon {
     display: none;
 }
 
-/* ---- Back of the card: feedback block ---------------------------------- */
+/* ---- Feedback on the card, and the result strip along the bottom ------- */
 .que:is(.multichoice, .truefalse) .outcome {
-    max-width: var(--rc-answers-width);
-    margin-left: auto;
-    margin-right: auto;
-    background-color: #ffffff;
-    border: 3px solid var(--rc-border);
-    border-radius: 5px;
-    padding: 1rem 1.5rem;
-    margin-top: 1rem;
+    margin: 1rem 0 0;
+    padding: 0.75rem 1rem;
+    background-color: #f4f8ff;
+    border: 2px solid var(--rc-border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+}
+
+.que:is(.multichoice, .truefalse) .outcome .feedback > div:not(:last-child) {
+    margin-bottom: 0.4rem;
+}
+
+/* "Correct" / "Incorrect" strip. Text comes from custom properties set by the
+   plugin (so it is translated); the fallbacks are English. */
+.que:is(.multichoice, .truefalse) .content::after {
+    display: none;
+}
+
+.que:is(.multichoice, .truefalse):is(.correct, .incorrect, .partiallycorrect) .content::after {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1rem calc(var(--rc-pad-x) * -1) calc(var(--rc-pad-bottom) * -1);
+    padding: 0.75rem var(--rc-pad-x);
+    border-radius: 0 0 7px 7px;
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.que:is(.multichoice, .truefalse).correct .content::after {
+    content: "\2713\00a0" var(--rc-label-correct, "Correct");
+    background-color: var(--rc-ok-bg);
+    color: #14532d;
+}
+
+.que:is(.multichoice, .truefalse).incorrect .content::after {
+    content: "\2717\00a0" var(--rc-label-incorrect, "Incorrect");
+    background-color: var(--rc-bad-bg);
+    color: #7f1d1d;
+}
+
+.que:is(.multichoice, .truefalse).partiallycorrect .content::after {
+    content: "\007e\00a0" var(--rc-label-partial, "Partially correct");
+    background-color: var(--rc-partial-bg);
+    color: #713f12;
+}
+
+/* ---- Progress above the deck ------------------------------------------- */
+.rc-progress {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: min(calc(100% - 20px), var(--rc-card-width));
+    margin: 0 auto 1.25rem;
+    font-weight: 700;
     color: var(--rc-text);
+}
+
+.rc-progress-track {
+    flex: 1 1 auto;
+    height: 0.9rem;
+    overflow: hidden;
+    background-color: #d9e5fa;
+    border-radius: 999px;
+}
+
+.rc-progress-fill {
+    height: 100%;
+    background-color: var(--rc-border);
+    border-radius: 999px;
+    transition: width 300ms var(--rc-ease);
 }
 
 /* ---- Controls ---------------------------------------------------------- */
@@ -313,9 +423,8 @@
 
 /* "Choose N answers" hint, added by JS above multi-answer questions. */
 .que .rc-hint {
-    text-align: center;
+    margin: 0.75rem 0 0;
     font-weight: 700;
-    margin: 0 0 0.75rem;
 }
 
 /* Auto-checked questions hide their Check button, unless the student has ticked
@@ -325,34 +434,60 @@
     display: none !important;
 }
 
-/* ---- Narrow screens: stay two columns, but tighten the cards ------------ */
+/* ---- Narrow screens: stay two columns, but let the card grow to fit ------ */
 @media (max-width: 520px) {
-    .que:is(.multichoice, .truefalse) .answer {
-        gap: 0.5rem;
-        padding: 0.25rem;
+    :root,
+    .revision-card {
+        --rc-pad-x: 1rem;
+        --rc-pad-bottom: 1rem;
     }
 
-    .revision-card,
-    .que:is(.multichoice, .truefalse) .qtext,
-    .que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label) {
+    .que:is(.multichoice, .truefalse) .content {
+        aspect-ratio: auto;
+        padding-top: 1rem;
         border-width: 3px;
-        padding: 0.5rem 0.6rem;
+        border-radius: 10px;
+        box-shadow:
+            5px 5px 0 0 var(--rc-deck-1),
+            10px 10px 0 0 var(--rc-deck-2);
     }
 
     .que:is(.multichoice, .truefalse) .qtext {
-        font-size: 1.05rem;
+        font-size: 1.15rem;
+    }
+
+    .que:is(.multichoice, .truefalse) .answer {
+        gap: 0.5rem;
+        padding: 5px;
     }
 
     .que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label) {
+        border-width: 3px;
+        padding: 0.5rem;
         font-size: 0.95rem;
+    }
+
+    .que:is(.multichoice, .truefalse) .content::after {
+        border-radius: 0 0 5px 5px;
+    }
+
+    .que:is(.multichoice, .truefalse) .answer > div.correct :is([data-region="answer-label"], label)::before,
+    .que:is(.multichoice, .truefalse).correct .answer input:checked + :is([data-region="answer-label"], label)::before,
+    .que:is(.multichoice, .truefalse) .answer > div.incorrect :is([data-region="answer-label"], label)::before,
+    .que:is(.multichoice, .truefalse):is(.incorrect, .partiallycorrect) .answer input:checked
+        + :is([data-region="answer-label"], label)::before {
+        width: 1.5rem;
+        height: 1.5rem;
+        border-width: 2px;
+        font-size: 0.9rem;
     }
 }
 
 /* ---- Motion ------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
-    .revision-card,
-    .que:is(.multichoice, .truefalse) .qtext,
-    .que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label) {
+    .que:is(.multichoice, .truefalse) .content,
+    .que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label),
+    .rc-progress-fill {
         transition: none !important;
     }
 

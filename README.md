@@ -10,7 +10,7 @@ Quiz questions and answers are presented as revision cards. A student clicks an 
 
 **Do not use GitHub's "Download ZIP".** It wraps the whole repo in a `Moodle-Revision-Cards-main` folder, so Moodle cannot find `version.php` and reports that it cannot detect the plugin type. Use the ready-made zip in [`releases/`](releases/) (or run `./build.sh`), which has `revisioncards/` as its only top-level folder.
 
-1. Site administration > Plugins > Install plugins, upload `releases/local_revisioncards_0.1.0.zip` (it should be detected as a local plugin), or copy the `revisioncards` folder to `local/revisioncards` in the Moodle code directory (the folder name must be exactly `revisioncards`).
+1. Site administration > Plugins > Install plugins, upload `releases/local_revisioncards_0.1.1.zip` (it should be detected as a local plugin), or copy the `revisioncards` folder to `local/revisioncards` in the Moodle code directory (the folder name must be exactly `revisioncards`).
 2. Visit Site administration > Notifications to install.
 3. Edit a quiz. In the **Revision cards** section, tick **Revision cards** and save.
 4. Set the quiz layout to one question per page (the form warns if not).

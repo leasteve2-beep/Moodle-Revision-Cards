@@ -2,6 +2,10 @@
 
 Newest entries first.
 
+## 2026-12-23: 0.1.1 card shape and two-column layout
+
+Plugin installed correctly on the sandbox. Styling changes: every card (question and each answer) is now A6 landscape, 148 x 105 mm (aspect ratio 1.41 : 1, `--rc-ratio: 148 / 105`); answer cards are a fixed two-column grid (A B / C D), kept at two columns on phones with tighter padding. Card widths are CSS variables (`--rc-question-width` 400px, `--rc-answers-width` 520px). Checked on mock markup at 1000px and 375px wide: all cards measure 1.410. Long text makes a card taller rather than clipping. Zip rebuilt as 0.1.1.
+
 ## 2026-12-23: Install zip fixed
 
 Moodle could not detect the plugin type from the GitHub repo zip. Cause: GitHub's zip has a top-level `Moodle-Revision-Cards-main` folder with the plugin one level down, but Moodle needs `version.php` inside the single top-level folder. Fix: `build.sh` makes `releases/local_revisioncards_0.1.0.zip` with `revisioncards/` as the top-level folder. README install steps updated.

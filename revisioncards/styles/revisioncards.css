@@ -147,6 +147,9 @@
     text-align: center;
     gap: 0.5rem;
     aspect-ratio: var(--rc-ratio);
+    /* Set by the script on .answer to the tallest card's height, so all the
+       answer cards in a question end up the same size. */
+    min-height: var(--rc-card-h, auto);
     width: 100% !important;
     margin: 0;
     font-weight: 500;

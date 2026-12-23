@@ -2,6 +2,12 @@
 
 Newest entries first.
 
+## 2026-12-23: 0.1.2 equal-size answer cards
+
+All answer cards in a question are now the same size. The cards already share a width (two equal columns) and the A6 ratio, so they only differ when one has more text. A script measures each card's natural height, takes the tallest, and applies it to all four through `--rc-card-h` (used as `min-height`). It re-measures when the width changes, when images or fonts finish loading, and shortly after load. It now runs on attempt, review and summary pages (auto-check and auto-advance remain attempt-page only).
+
+Tested in a browser on mock markup with one very long answer: without the script heights were 143/464/143/143 px, with it 464 on all four, and it re-measured correctly when the window was resized. Zip rebuilt as 0.1.2.
+
 ## 2026-12-23: 0.1.1 card shape and two-column layout
 
 Plugin installed correctly on the sandbox. Styling changes: every card (question and each answer) is now A6 landscape, 148 x 105 mm (aspect ratio 1.41 : 1, `--rc-ratio: 148 / 105`); answer cards are a fixed two-column grid (A B / C D), kept at two columns on phones with tighter padding. Card widths are CSS variables (`--rc-question-width` 400px, `--rc-answers-width` 520px). Checked on mock markup at 1000px and 375px wide: all cards measure 1.410. Long text makes a card taller rather than clipping. Zip rebuilt as 0.1.1.

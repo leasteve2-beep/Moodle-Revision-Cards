@@ -1,5 +1,6 @@
 /**
- * Revision cards: automatic checking and automatic advance on the quiz attempt page.
+ * Revision cards: equal-height answer cards on every quiz page, plus automatic
+ * checking and automatic advance on the quiz attempt page.
  *
  * Injected inline by local_revisioncards\hook_callbacks. The configuration
  * placeholder below is replaced by a JSON object before output.
@@ -57,6 +58,74 @@
 
     function checkButton(que) {
         return que.querySelector('.im-controls button[type="submit"]:not([disabled])');
+    }
+
+    /**
+     * Makes every answer card in a question the same height.
+     *
+     * The cards are already the same width (two equal columns) and have the A6
+     * aspect ratio, so they only differ when one has more text than fits. The
+     * tallest natural height is measured and applied to all of them through the
+     * --rc-card-h custom property (used as min-height in the CSS). Re-measured
+     * when the width changes, when images or fonts finish loading, and shortly
+     * after load (for filters such as maths that render late).
+     */
+    function equalHeights(que) {
+        var answer = que.querySelector('.answer');
+        if (!answer) {
+            return;
+        }
+        var lastwidth = -1;
+
+        var apply = function (force) {
+            var width = answer.clientWidth;
+            if (!force && width === lastwidth) {
+                return; // Our own height change also triggers the observer.
+            }
+            lastwidth = width;
+            var cards = answer.querySelectorAll('[data-region="answer-label"], label');
+            if (cards.length < 2) {
+                return;
+            }
+            // Back to natural size. "auto" (not 0) keeps the ratio box growing to
+            // fit its text, which is what makes a long answer measure taller.
+            answer.style.setProperty('--rc-card-h', 'auto');
+            var tallest = 0;
+            cards.forEach(function (card) {
+                tallest = Math.max(tallest, card.offsetHeight);
+            });
+            answer.style.setProperty('--rc-card-h', tallest + 'px');
+        };
+
+        apply(true);
+
+        if (window.ResizeObserver) {
+            new ResizeObserver(function () {
+                apply(false);
+            }).observe(answer);
+        } else {
+            window.addEventListener('resize', function () {
+                apply(false);
+            });
+        }
+        answer.querySelectorAll('img').forEach(function (img) {
+            if (!img.complete) {
+                img.addEventListener('load', function () {
+                    apply(true);
+                });
+            }
+        });
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(function () {
+                apply(true);
+            });
+        }
+        window.addEventListener('load', function () {
+            apply(true);
+        });
+        setTimeout(function () {
+            apply(true);
+        }, 600);
     }
 
     function setup(que) {
@@ -127,10 +196,17 @@
     function run() {
         document.body.classList.add('revisioncards-mode');
 
+        var ques = document.querySelectorAll('.que.multichoice, .que.truefalse');
+        ques.forEach(equalHeights); // Every quiz page: attempt, review, summary.
+
+        if (!cfg.isattempt) {
+            return; // Auto-check and auto-advance are attempt page only.
+        }
+
         var flagged = store('get');
         store('clear');
 
-        document.querySelectorAll('.que.multichoice, .que.truefalse').forEach(setup);
+        ques.forEach(setup);
 
         if (flagged) {
             var que = document.getElementById(flagged);

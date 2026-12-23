@@ -95,31 +95,30 @@ class hook_callbacks {
             $css .= "\n.submitbtns { display: none !important; }\n";
         }
 
-        $html = '<style>' . $css . '</style>';
-
-        if ($isattempt) {
-            $delay = (int) get_config('local_revisioncards', 'nextdelay');
-            if ($delay < 500 || $delay > 15000) {
-                $delay = 3000;
-            }
-
-            $config = [
-                'required' => (object) self::get_required_counts(optional_param('attempt', 0, PARAM_INT)),
-                'hintone' => get_string('choosenanswer', 'local_revisioncards'),
-                'hintmany' => get_string('choosenanswers', 'local_revisioncards', '{n}'),
-                'singledelay' => 250,
-                'multidelay' => 700,
-                'nextdelay' => $delay,
-            ];
-            $json = json_encode(
-                $config,
-                JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE
-            );
-            $js = str_replace('__REVISIONCARDS_CONFIG__', $json, self::read_file('js/revisioncards.js'));
-            $html .= '<script>' . $js . '</script>';
+        $delay = (int) get_config('local_revisioncards', 'nextdelay');
+        if ($delay < 500 || $delay > 15000) {
+            $delay = 3000;
         }
 
-        $hook->add_html($html);
+        // The script runs on every quiz page (it equalises the answer card
+        // heights everywhere); auto-check and auto-advance only act on the
+        // attempt page.
+        $config = [
+            'isattempt' => $isattempt,
+            'required' => (object) ($isattempt ? self::get_required_counts(optional_param('attempt', 0, PARAM_INT)) : []),
+            'hintone' => get_string('choosenanswer', 'local_revisioncards'),
+            'hintmany' => get_string('choosenanswers', 'local_revisioncards', '{n}'),
+            'singledelay' => 250,
+            'multidelay' => 700,
+            'nextdelay' => $delay,
+        ];
+        $json = json_encode(
+            $config,
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE
+        );
+        $js = str_replace('__REVISIONCARDS_CONFIG__', $json, self::read_file('js/revisioncards.js'));
+
+        $hook->add_html('<style>' . $css . '</style><script>' . $js . '</script>');
     }
 
     /**

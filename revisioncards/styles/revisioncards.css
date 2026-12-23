@@ -20,15 +20,11 @@
 .revision-card,
 .que:is(.multichoice, .truefalse) {
     --rc-bg: #e8effc;
-    --rc-bg-selected: #d3e0fb;
     --rc-border: #6495ed;
-    --rc-border-hover: #4f81e5;
-    --rc-border-selected: #1e3a8a;
+    --rc-border-selected: #1e293b; /* ring around the selected answer */
     --rc-text: #1e293b;
-    --rc-ok-bg: #dcfce7;
-    --rc-ok-border: #15803d;
-    --rc-bad-bg: #fee2e2;
-    --rc-bad-border: #b91c1c;
+    --rc-ok-border: #15803d;       /* ring and tick: correct */
+    --rc-bad-border: #b91c1c;      /* ring and cross: incorrect */
     --rc-shadow:
         0 6px 14px -2px rgba(30, 58, 138, 0.14),
         0 2px 4px -1px rgba(30, 58, 138, 0.08),
@@ -160,7 +156,6 @@
 
 .que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label):hover {
     transform: translateY(-4px);
-    border-color: var(--rc-border-hover);
     box-shadow: var(--rc-shadow-hover);
 }
 
@@ -176,10 +171,27 @@
     outline-offset: 3px;
 }
 
-/* Selected (before the answer is checked). */
+/* ---- Answer card colours: the standard Kahoot palette ------------------
+   Bold colour = border (same style as the question card), soft colour = fill.
+   Order: red, blue, orange, green, repeating if there are more than four. */
+.que:is(.multichoice, .truefalse) .answer > div:nth-child(4n+1) { --rc-card-border: #ff3355; --rc-card-fill: #fdecf0; }
+.que:is(.multichoice, .truefalse) .answer > div:nth-child(4n+2) { --rc-card-border: #45a3e5; --rc-card-fill: #f2f8fd; }
+.que:is(.multichoice, .truefalse) .answer > div:nth-child(4n+3) { --rc-card-border: #eb670f; --rc-card-fill: #fff4e8; }
+.que:is(.multichoice, .truefalse) .answer > div:nth-child(4n+4) { --rc-card-border: #66bf39; --rc-card-fill: #f1faf0; }
+
+/* True/false: True = blue, False = red (as in the Kahoot style plugin). */
+.que.truefalse .answer > div:nth-child(1) { --rc-card-border: #45a3e5; --rc-card-fill: #f2f8fd; }
+.que.truefalse .answer > div:nth-child(2) { --rc-card-border: #ff3355; --rc-card-fill: #fdecf0; }
+
+.que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label) {
+    background-color: var(--rc-card-fill, var(--rc-bg));
+    border-color: var(--rc-card-border, var(--rc-border));
+}
+
+/* Selected (before the answer is checked): a dark ring, so it does not depend
+   on the card colour. */
 .que:is(.multichoice, .truefalse) .answer input:checked + :is([data-region="answer-label"], label) {
-    background-color: var(--rc-bg-selected);
-    border-color: var(--rc-border-selected);
+    box-shadow: 0 0 0 3px #ffffff, 0 0 0 7px var(--rc-border-selected), var(--rc-shadow);
 }
 
 /* "a. ", "b. " ... rendered by core. */
@@ -221,21 +233,16 @@
     opacity: 0.75;
 }
 
+/* The card colours are now the answer's identity (red, blue, orange, green), so
+   right and wrong cannot be shown by fill or border colour. Instead the chosen
+   card gets a ring (green for correct, dark red for wrong) and a tick or cross
+   badge, which also works without colour vision. */
+
 /* Correct option(s) the student chose. */
 .que:is(.multichoice, .truefalse) .answer > div.correct :is([data-region="answer-label"], label),
 .que:is(.multichoice, .truefalse).correct .answer input:checked + :is([data-region="answer-label"], label) {
     opacity: 1;
-    background-color: var(--rc-ok-bg);
-    border-color: var(--rc-ok-border);
-}
-
-.que:is(.multichoice, .truefalse) .answer > div.correct :is([data-region="answer-label"], label)::before,
-.que:is(.multichoice, .truefalse).correct .answer input:checked + :is([data-region="answer-label"], label)::before {
-    content: "\2713";
-    font-size: 1.4rem;
-    font-weight: 900;
-    color: var(--rc-ok-border);
-    flex-shrink: 0;
+    box-shadow: 0 0 0 3px #ffffff, 0 0 0 7px var(--rc-ok-border), var(--rc-shadow);
 }
 
 /* Incorrect option(s) the student chose. */
@@ -243,18 +250,41 @@
 .que:is(.multichoice, .truefalse):is(.incorrect, .partiallycorrect) .answer input:checked
     + :is([data-region="answer-label"], label) {
     opacity: 1;
-    background-color: var(--rc-bad-bg);
-    border-color: var(--rc-bad-border);
+    box-shadow: 0 0 0 3px #ffffff, 0 0 0 7px var(--rc-bad-border), var(--rc-shadow);
+}
+
+/* Tick / cross badge: white disc so it reads on any card fill. */
+.que:is(.multichoice, .truefalse) .answer > div.correct :is([data-region="answer-label"], label)::before,
+.que:is(.multichoice, .truefalse).correct .answer input:checked + :is([data-region="answer-label"], label)::before,
+.que:is(.multichoice, .truefalse) .answer > div.incorrect :is([data-region="answer-label"], label)::before,
+.que:is(.multichoice, .truefalse):is(.incorrect, .partiallycorrect) .answer input:checked
+    + :is([data-region="answer-label"], label)::before {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 3px solid currentColor;
+    border-radius: 50%;
+    background-color: #ffffff;
+    font-size: 1.1rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.que:is(.multichoice, .truefalse) .answer > div.correct :is([data-region="answer-label"], label)::before,
+.que:is(.multichoice, .truefalse).correct .answer input:checked + :is([data-region="answer-label"], label)::before {
+    content: "\2713";
+    color: var(--rc-ok-border);
 }
 
 .que:is(.multichoice, .truefalse) .answer > div.incorrect :is([data-region="answer-label"], label)::before,
 .que:is(.multichoice, .truefalse):is(.incorrect, .partiallycorrect) .answer input:checked
     + :is([data-region="answer-label"], label)::before {
     content: "\2717";
-    font-size: 1.4rem;
-    font-weight: 900;
     color: var(--rc-bad-border);
-    flex-shrink: 0;
 }
 
 /* Moodle's own tick/cross icons are replaced by the text marks above. */

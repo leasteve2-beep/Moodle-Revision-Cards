@@ -2,6 +2,12 @@
 
 Newest entries first.
 
+## 2026-12-23: 0.1.3 Kahoot colour palette on answer cards
+
+Answer cards now use the Kahoot palette: bold colour as the 5px border (same style as the question card), soft colour as the fill. Order red `#ff3355`/`#fdecf0`, blue `#45a3e5`/`#f2f8fd`, orange `#eb670f`/`#fff4e8`, green `#66bf39`/`#f1faf0`, repeating after four. True/false: True blue, False red (as in the Kahoot style plugin). The blue was given as `#45q3e5` and confirmed as `#45a3e5`.
+
+Because green and red are now card colours, right and wrong can no longer be shown by fill or border colour. Selected = dark ring; correct = green ring plus a tick badge; incorrect = dark red ring plus a cross badge. Unchosen cards dim after checking. Checked on mock markup for the before, wrong and right states.
+
 ## 2026-12-23: 0.1.2 equal-size answer cards
 
 All answer cards in a question are now the same size. The cards already share a width (two equal columns) and the A6 ratio, so they only differ when one has more text. A script measures each card's natural height, takes the tallest, and applies it to all four through `--rc-card-h` (used as `min-height`). It re-measures when the width changes, when images or fonts finish loading, and shortly after load. It now runs on attempt, review and summary pages (auto-check and auto-advance remain attempt-page only).

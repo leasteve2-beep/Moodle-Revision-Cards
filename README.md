@@ -4,7 +4,34 @@ Revision card quiz skin for Moodle, built for the **Revize 365** GCSE revision s
 
 Quiz questions and answers are presented as revision cards. A student clicks an answer, it is checked immediately, feedback is shown, and the next card appears automatically. It is a **separate plugin** (working name `local_revisioncards`) that adds a **Revision Cards** quiz setting. It reuses the approach proven in the Kahoot-style quiz plugin (`local_kahootquiz`) but does not depend on it.
 
-> Status: requirements and design agreed (December 2026). No plugin code yet; outline CSS below.
+> Status: **alpha 0.1.0** (December 2026). The plugin code is in [`revisioncards/`](revisioncards/). It has passed PHP, JS and XML syntax checks and a visual check of the CSS on mock markup. It has **not yet been installed or tested in Moodle**.
+
+## Install (sandbox only)
+
+1. Copy the `revisioncards` folder to `local/revisioncards` in the Moodle code directory (the folder name must be exactly `revisioncards`).
+2. Visit Site administration > Notifications to install.
+3. Edit a quiz. In the **Revision cards** section, tick **Revision cards** and save.
+4. Set the quiz layout to one question per page (the form warns if not).
+
+Site administration > Plugins > Local plugins > Revision cards sets the delay before the next card (default 3000 ms).
+
+## What alpha 0.1.0 does
+
+- Adds the **Revision Cards** checkbox to the quiz settings form.
+- When on: forces immediate feedback, shows whether correct, specific feedback, right answer and general feedback during the attempt (hides marks), and turns Kahoot style off for that quiz.
+- Cards: the question is one card, each answer is its own card, a feedback "back of card" block appears after checking. Tick and cross marks are shown as well as colour.
+- Auto-check on selection (radio and true/false; checkbox questions once the right number are chosen), then auto-advance after the delay.
+- Reduced motion and keyboard focus styles included.
+- Multiple choice and true/false only.
+
+## Known limitations and to verify on the sandbox
+
+- Auto-check/advance JS is carried over from `local_kahootquiz` and the form wiring follows its pattern, but this is a new plugin and needs real testing, especially: the quiz form section, saving, the Kahoot mutual exclusion, and the last card moving to the summary page.
+- The correct answer card is not highlighted if the student chose wrongly; only the "The correct answer is" text shows. Highlighting it needs matching on that text (next step).
+- The setting is not copied when a quiz is duplicated or a course is backed up and restored. Check this early, since it affects the one-quiz-per-topic template approach.
+- Review options for the during-attempt feedback (including showing the right answer and general feedback) are a product decision to confirm.
+- Kwizoodle and the gap report have not been checked for recognising these quizzes.
+- Plugin name `local_revisioncards` is provisional.
 
 ## Why this approach
 

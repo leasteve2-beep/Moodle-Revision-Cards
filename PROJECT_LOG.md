@@ -2,6 +2,18 @@
 
 Newest entries first.
 
+## 2026-12-23: Alpha 0.1.0 built
+
+Built `revisioncards/` (`local_revisioncards`) using the pattern from `local_kahootquiz` (form callbacks, hook-injected CSS and JS, per-quiz table).
+
+**Included:** quiz setting, forced quiz settings, mutual exclusion with Kahoot style (revision cards win, enforced on save), card CSS from the outline with focus, reduced-motion and tick/cross states, auto-check and auto-advance, admin delay setting, cleanup when a quiz is deleted, null privacy provider.
+
+**Checked:** `php -l`, `node --check`, XML parse, and a screenshot of the CSS on mock markup. Not installed in Moodle.
+
+**Decisions made in the build (to confirm):** during-attempt review shows correctness, specific feedback, right answer and general feedback; advance delay default 3000 ms; question and answers as separate cards.
+
+**Next:** install on the sandbox and test; check quiz duplication and backup of the setting; highlight the correct card after a wrong answer; check Kwizoodle and the gap report recognise these quizzes.
+
 ## 2026-12-21: Separate plugin, outline CSS added
 
 **Decision:** build as a separate plugin (working name `local_revisioncards`) rather than an iteration of `local_kahootquiz`. Reasons: independent versioning, no "skin switcher" settings UI, freedom to experiment without touching the stable plugin.

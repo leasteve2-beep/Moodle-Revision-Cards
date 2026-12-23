@@ -1,0 +1,282 @@
+/**
+ * Revision cards skin for local_revisioncards.
+ *
+ * Injected into the head of quiz pages for quizzes with revision cards enabled
+ * (see classes/hook_callbacks.php), so these rules are already conditional on the
+ * setting. Based on the outline .revision-card style agreed for the project.
+ *
+ * Structure on a question:
+ *  - the question text is one card (non-interactive);
+ *  - each answer option is its own card (clickable);
+ *  - once checked, the feedback block is the "back of the card".
+ *
+ * NOTE: the selectors target the markup of this platform's Moodle build, where
+ * multichoice answers have no <label> but an element with
+ * data-region="answer-label" linked by aria-labelledby; true/false uses a plain
+ * <label>. Both are covered by :is([data-region="answer-label"], label).
+ */
+
+/* ---- Design tokens ------------------------------------------------------ */
+.revision-card,
+.que:is(.multichoice, .truefalse) {
+    --rc-bg: #e8effc;
+    --rc-bg-selected: #d3e0fb;
+    --rc-border: #6495ed;
+    --rc-border-hover: #4f81e5;
+    --rc-border-selected: #1e3a8a;
+    --rc-text: #1e293b;
+    --rc-ok-bg: #dcfce7;
+    --rc-ok-border: #15803d;
+    --rc-bad-bg: #fee2e2;
+    --rc-bad-border: #b91c1c;
+    --rc-shadow:
+        0 6px 14px -2px rgba(30, 58, 138, 0.14),
+        0 2px 4px -1px rgba(30, 58, 138, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    --rc-shadow-hover:
+        0 14px 24px -4px rgba(30, 58, 138, 0.2),
+        0 4px 8px -2px rgba(30, 58, 138, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    --rc-shadow-active:
+        0 4px 10px -2px rgba(30, 58, 138, 0.16),
+        0 1px 3px rgba(30, 58, 138, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    --rc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---- Card base (question text card and every answer card) -------------- */
+.revision-card,
+.que:is(.multichoice, .truefalse) .qtext,
+.que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label) {
+    background-color: var(--rc-bg);
+    border: 5px solid var(--rc-border);
+    border-radius: 5px;
+    padding: 1.25rem 1.5rem;
+    color: var(--rc-text);
+    box-sizing: border-box;
+
+    /* Layered soft shadow for a subtle 3D depth effect */
+    box-shadow: var(--rc-shadow);
+
+    transition:
+        transform 180ms var(--rc-ease),
+        box-shadow 180ms var(--rc-ease),
+        border-color 180ms ease,
+        background-color 180ms ease;
+}
+
+/* ---- Question card ------------------------------------------------------ */
+.que:is(.multichoice, .truefalse) .qtext {
+    font-size: 1.25rem;
+    line-height: 1.5;
+    text-align: center;
+    margin-bottom: 1.25rem;
+    cursor: default;
+}
+
+.que:is(.multichoice, .truefalse) .qtext > div,
+.que:is(.multichoice, .truefalse) .qtext p:last-child {
+    margin-bottom: 0;
+}
+
+.que:is(.multichoice, .truefalse) .qtext p:first-child {
+    margin-top: 0;
+}
+
+/* ---- Answer cards: layout ---------------------------------------------- */
+.que:is(.multichoice, .truefalse) .answer {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+    padding: 0.5rem;
+}
+
+.que:is(.multichoice, .truefalse) .answer > div[class^="r"] {
+    position: relative;
+    margin: 0;
+}
+
+/* Hide the native input visually but keep it in the accessibility tree and
+   keyboard-focusable (not display:none or visibility:hidden, which break screen
+   readers and tab order). !important is needed because the site-wide styles set
+   display/width/height/margin on every radio button with !important. */
+.que:is(.multichoice, .truefalse) .answer input[type="radio"],
+.que:is(.multichoice, .truefalse) .answer input[type="checkbox"] {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    background: none !important;
+    box-shadow: none !important;
+}
+
+/* ---- Answer cards: interactive ----------------------------------------- */
+.que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 100%;
+    min-height: 4.5rem;
+    width: 100% !important;
+    margin: 0;
+    font-weight: 500;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label):hover {
+    transform: translateY(-4px);
+    border-color: var(--rc-border-hover);
+    box-shadow: var(--rc-shadow-hover);
+}
+
+.que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label):active {
+    transform: translateY(-1px) scale(0.995);
+    box-shadow: var(--rc-shadow-active);
+}
+
+/* Keyboard focus: a clear ring, because the native input is hidden. The input
+   and the answer-label are siblings within the same row. */
+.que:is(.multichoice, .truefalse) .answer input:focus-visible + :is([data-region="answer-label"], label) {
+    outline: 3px solid var(--rc-border-selected);
+    outline-offset: 3px;
+}
+
+/* Selected (before the answer is checked). */
+.que:is(.multichoice, .truefalse) .answer input:checked + :is([data-region="answer-label"], label) {
+    background-color: var(--rc-bg-selected);
+    border-color: var(--rc-border-selected);
+}
+
+/* "a. ", "b. " ... rendered by core. */
+.que:is(.multichoice, .truefalse) .answer .answernumber {
+    text-transform: uppercase;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+/* Answer text and any embedded image. */
+.que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label) > div {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label) img {
+    max-height: 3rem;
+    max-width: 100%;
+    height: auto;
+    width: auto;
+    border-radius: 0.25rem;
+    object-fit: contain;
+}
+
+/* True/false renders a plain <label class="ms-1"> beside the input. */
+.que.truefalse .answer label {
+    margin-left: 0 !important;
+    font-size: 1.1rem;
+}
+
+/* ---- After checking: not colour alone (tick / cross text as well) ------ */
+.que:is(.multichoice, .truefalse):is(.correct, .incorrect, .partiallycorrect) .answer
+    :is([data-region="answer-label"], label) {
+    cursor: default;
+    transform: none;
+    opacity: 0.75;
+}
+
+/* Correct option(s) the student chose. */
+.que:is(.multichoice, .truefalse) .answer > div.correct :is([data-region="answer-label"], label),
+.que:is(.multichoice, .truefalse).correct .answer input:checked + :is([data-region="answer-label"], label) {
+    opacity: 1;
+    background-color: var(--rc-ok-bg);
+    border-color: var(--rc-ok-border);
+}
+
+.que:is(.multichoice, .truefalse) .answer > div.correct :is([data-region="answer-label"], label)::before,
+.que:is(.multichoice, .truefalse).correct .answer input:checked + :is([data-region="answer-label"], label)::before {
+    content: "\2713";
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--rc-ok-border);
+    flex-shrink: 0;
+}
+
+/* Incorrect option(s) the student chose. */
+.que:is(.multichoice, .truefalse) .answer > div.incorrect :is([data-region="answer-label"], label),
+.que:is(.multichoice, .truefalse):is(.incorrect, .partiallycorrect) .answer input:checked
+    + :is([data-region="answer-label"], label) {
+    opacity: 1;
+    background-color: var(--rc-bad-bg);
+    border-color: var(--rc-bad-border);
+}
+
+.que:is(.multichoice, .truefalse) .answer > div.incorrect :is([data-region="answer-label"], label)::before,
+.que:is(.multichoice, .truefalse):is(.incorrect, .partiallycorrect) .answer input:checked
+    + :is([data-region="answer-label"], label)::before {
+    content: "\2717";
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--rc-bad-border);
+    flex-shrink: 0;
+}
+
+/* Moodle's own tick/cross icons are replaced by the text marks above. */
+.que:is(.multichoice, .truefalse) .answer .icon,
+.que:is(.multichoice, .truefalse) .answer .questioncorrectnessicon {
+    display: none;
+}
+
+/* ---- Back of the card: feedback block ---------------------------------- */
+.que:is(.multichoice, .truefalse) .outcome {
+    background-color: #ffffff;
+    border: 3px solid var(--rc-border);
+    border-radius: 5px;
+    padding: 1rem 1.5rem;
+    margin-top: 1rem;
+    color: var(--rc-text);
+}
+
+/* ---- Controls ---------------------------------------------------------- */
+.qtype_multichoice_clearchoice {
+    display: none;
+}
+
+/* "Choose N answers" hint, added by JS above multi-answer questions. */
+.que .rc-hint {
+    text-align: center;
+    font-weight: 700;
+    margin: 0 0 0.75rem;
+}
+
+/* Auto-checked questions hide their Check button, unless the student has ticked
+   more options than needed (JS adds .rc-show-check) so they can never get
+   stuck with no way to submit. */
+.que.rc-auto:not(.rc-show-check) .im-controls {
+    display: none !important;
+}
+
+/* ---- Motion ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+    .revision-card,
+    .que:is(.multichoice, .truefalse) .qtext,
+    .que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label) {
+        transition: none !important;
+    }
+
+    .que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label):hover,
+    .que:is(.multichoice, .truefalse) .answer :is([data-region="answer-label"], label):active {
+        transform: none !important;
+    }
+}
